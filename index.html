@@ -3,284 +3,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>双横臂悬架运动学分析工具</title>
+<title>麦弗逊悬架运动学分析工具</title>
 <style>
   :root {
-    --bg:        #070b10;
-    --panel:     #0e151e;
-    --panel2:    #131c27;
-    --border:    #1e2d3d;
-    --border2:   #253345;
-    --amber:     #f0a500;
-    --amber2:    #ffcc44;
-    --teal:      #00d4aa;
-    --red:       #e05555;
-    --text:      #d8eaf8;
-    --text2:     #8ab0cc;
-    --text3:     #3d5570;
-    --input-bg:  #0a1320;
-    --tag-bg:    #1a2a3a;
-    --mono:      'Courier New', 'Lucida Console', monospace;
-    --ui:        'Segoe UI', 'Arial', sans-serif;
+    --bg:       #070b10;
+    --panel:    #0e151e;
+    --panel2:   #131c27;
+    --border:   #1e2d3d;
+    --border2:  #253345;
+    --amber:    #f0a500;
+    --amber2:   #ffcc44;
+    --teal:     #00d4aa;
+    --red:      #e05555;
+    --blue:     #4499e8;
+    --text:     #d8eaf8;
+    --text2:    #8ab0cc;
+    --text3:    #3d5570;
+    --input-bg: #0a1320;
+    --tag-bg:   #1a2a3a;
+    --mono:     'Courier New','Lucida Console',monospace;
+    --ui:       'Segoe UI','Arial',sans-serif;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--ui);
-    font-size: 16px;
-    min-height: 100vh;
-    overflow-x: hidden;
-    -webkit-text-size-adjust: 100%;
-  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--ui);font-size:16px;min-height:100vh;overflow-x:hidden;-webkit-text-size-adjust:100%;}
 
-  /* ── Header ─────────────────────────── */
-  header {
-    background: var(--panel);
-    border-bottom: 2px solid var(--amber);
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .logo-mark {
-    width: 40px; height: 40px;
-    background: var(--amber);
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .logo-mark span { color: #000; font-weight: 900; font-size: 16px; font-family: var(--mono); }
-  header h1 { font-size: 20px; font-weight: 700; color: var(--amber); letter-spacing: 0.03em; line-height:1.2; }
-  header p  { font-size: 13px; color: var(--text2); margin-top: 2px; }
-  .header-badge {
-    margin-left: auto;
-    background: var(--tag-bg);
-    border: 1px solid var(--border2);
-    border-radius: 4px;
-    padding: 5px 12px;
-    font-size: 13px;
-    color: var(--teal);
-    font-family: var(--mono);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
+  /* ── Header ── */
+  header{background:var(--panel);border-bottom:2px solid var(--amber);padding:11px 16px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;}
+  .logo-mark{width:40px;height:40px;background:var(--amber);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .logo-mark span{color:#000;font-weight:900;font-size:14px;font-family:var(--mono);}
+  header h1{font-size:19px;font-weight:700;color:var(--amber);letter-spacing:.03em;line-height:1.2;}
+  header p{font-size:12px;color:var(--text2);margin-top:2px;}
+  .header-badge{margin-left:auto;background:var(--tag-bg);border:1px solid var(--border2);border-radius:4px;padding:5px 12px;font-size:13px;color:var(--teal);font-family:var(--mono);white-space:nowrap;flex-shrink:0;}
 
-  /* ── Mobile Tab Bar ─────────────────── */
-  .tab-bar {
-    display: none;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 66px;
-    z-index: 99;
-  }
-  .tab-btn {
-    flex: 1;
-    padding: 13px 8px;
-    background: none;
-    border: none;
-    color: var(--text2);
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transition: color 0.15s, border-color 0.15s;
-  }
-  .tab-btn.active { color: var(--amber); border-bottom-color: var(--amber); }
+  /* ── Tab bar ── */
+  .tab-bar{display:none;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:64px;z-index:99;}
+  .tab-btn{flex:1;padding:13px 8px;background:none;border:none;color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:color .15s,border-color .15s;}
+  .tab-btn.active{color:var(--amber);border-bottom-color:var(--amber);}
 
-  /* ── Desktop Layout ─────────────────── */
-  .main { display: flex; height: calc(100vh - 70px); }
+  /* ── Layout ── */
+  .main{display:flex;height:calc(100vh - 66px);}
 
-  /* ── Sidebar ────────────────────────── */
-  .sidebar {
-    width: 330px;
-    flex-shrink: 0;
-    background: var(--panel);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-  }
-  .sidebar::-webkit-scrollbar { width: 6px; }
-  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  /* ── Sidebar ── */
+  .sidebar{width:360px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
+  .sidebar::-webkit-scrollbar{width:6px;}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
 
-  .section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
-  .section-title {
-    font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--amber); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
-  }
-  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+  .section{padding:13px 15px;border-bottom:1px solid var(--border);}
+  .section-title{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border2);}
+  .point-note{font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:8px;}
 
-  .param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .param-item { display: flex; flex-direction: column; gap: 4px; }
-  .param-item.full { grid-column: 1 / -1; }
-  label { font-size: 13px; color: var(--text2); font-family: var(--mono); }
-  input[type="number"], input[type="text"] {
-    background: var(--input-bg); border: 1px solid var(--border2); border-radius: 4px;
-    color: var(--text); font-family: var(--mono); font-size: 16px;
-    padding: 8px 10px; width: 100%; outline: none; transition: border-color 0.15s;
-  }
-  input[type="number"]:focus, input[type="text"]:focus {
-    border-color: var(--amber); box-shadow: 0 0 0 2px rgba(240,165,0,0.2);
-  }
+  /* 3-column XYZ grid */
+  .xyz-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+  .xyz-item{display:flex;flex-direction:column;gap:3px;}
+  .xyz-item label{font-size:13px;color:var(--text2);font-family:var(--mono);}
+  .xyz-item input{background:var(--input-bg);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:16px;padding:7px 8px;width:100%;outline:none;transition:border-color .15s;}
+  .xyz-item input:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(240,165,0,.2);}
+  .xyz-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:5px;font-family:var(--mono);}
 
-  .derived-grid { display: flex; flex-direction: column; gap: 6px; }
-  .derived-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 8px; background: var(--input-bg); border-radius: 4px; border: 1px solid var(--border);
-  }
-  .derived-label { font-size: 13px; color: var(--text2); font-family: var(--mono); }
-  .derived-val   { font-size: 16px; color: var(--teal); font-family: var(--mono); font-weight: 700; }
+  /* Param rows (2-col) */
+  .param-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .param-item{display:flex;flex-direction:column;gap:3px;}
+  .param-item label{font-size:13px;color:var(--text2);font-family:var(--mono);}
+  .param-item input{background:var(--input-bg);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:16px;padding:7px 9px;width:100%;outline:none;transition:border-color .15s;}
+  .param-item input:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(240,165,0,.2);}
 
-  .ratio-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .ratio-cb { accent-color: var(--amber); width: 18px; height: 18px; cursor: pointer; flex-shrink:0; }
-  .ratio-swatch { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
-  .ratio-label { font-size: 14px; color: var(--text2); font-family: var(--mono); flex: 1; }
-  .ratio-input {
-    width: 70px; background: var(--input-bg); border: 1px solid var(--border2);
-    border-radius: 4px; color: var(--text); font-family: var(--mono); font-size: 15px;
-    padding: 5px 7px; outline: none; text-align: center;
-  }
-  .ratio-input:focus { border-color: var(--amber); }
+  /* Scale rows */
+  .scale-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .scale-cb{accent-color:var(--amber);width:18px;height:18px;cursor:pointer;flex-shrink:0;}
+  .scale-swatch{width:14px;height:14px;border-radius:3px;flex-shrink:0;}
+  .scale-label{font-size:14px;color:var(--text2);font-family:var(--mono);flex:1;}
+  .scale-input{width:72px;background:var(--input-bg);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:15px;padding:5px 7px;outline:none;text-align:center;}
+  .scale-input:focus{border-color:var(--amber);}
+  .scale-l1{font-size:12px;color:var(--teal);font-family:var(--mono);width:65px;text-align:right;}
 
-  .btn-compute {
-    width: calc(100% - 32px); margin: 14px 16px; padding: 13px;
-    background: var(--amber); color: #000; font-weight: 800; font-size: 17px;
-    border: none; border-radius: 6px; cursor: pointer; letter-spacing: 0.05em;
-    text-transform: uppercase; transition: background 0.15s, transform 0.1s;
-  }
-  .btn-compute:hover { background: var(--amber2); }
-  .btn-compute:active { transform: scale(0.98); }
-  .btn-compute:disabled { background: var(--border2); color: var(--text3); cursor: not-allowed; }
+  /* Derived */
+  .derived-grid{display:flex;flex-direction:column;gap:5px;}
+  .derived-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:var(--input-bg);border-radius:4px;border:1px solid var(--border);}
+  .derived-label{font-size:13px;color:var(--text2);font-family:var(--mono);}
+  .derived-val{font-size:16px;color:var(--teal);font-family:var(--mono);font-weight:700;}
 
-  .btn-row { display: flex; gap: 8px; margin: 0 16px 14px; }
-  .btn-sm {
-    flex: 1; padding: 9px; background: var(--panel2); border: 1px solid var(--border2);
-    color: var(--text2); font-size: 14px; border-radius: 4px; cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .btn-sm:hover { background: var(--border2); color: var(--text); }
+  /* Buttons */
+  .btn-compute{width:calc(100% - 30px);margin:13px 15px;padding:13px;background:var(--amber);color:#000;font-weight:800;font-size:17px;border:none;border-radius:6px;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:background .15s,transform .1s;}
+  .btn-compute:hover{background:var(--amber2);}
+  .btn-compute:active{transform:scale(.98);}
+  .btn-compute:disabled{background:var(--border2);color:var(--text3);cursor:not-allowed;}
+  .btn-row{display:flex;gap:8px;margin:0 15px 13px;}
+  .btn-sm{flex:1;padding:9px;background:var(--panel2);border:1px solid var(--border2);color:var(--text2);font-size:14px;border-radius:4px;cursor:pointer;transition:background .15s,color .15s;}
+  .btn-sm:hover{background:var(--border2);color:var(--text);}
+  .status-bar{margin:0 15px 13px;padding:8px 12px;background:var(--input-bg);border-radius:4px;border:1px solid var(--border);font-size:13px;font-family:var(--mono);color:var(--text2);min-height:36px;}
+  .status-bar.ok{color:var(--teal);border-color:var(--teal);background:rgba(0,200,160,.07);}
+  .status-bar.err{color:var(--red);border-color:var(--red);background:rgba(224,85,85,.07);}
+  .status-bar.run{color:var(--amber);border-color:var(--amber);}
 
-  .status-bar {
-    margin: 0 16px 14px; padding: 8px 12px; background: var(--input-bg);
-    border-radius: 4px; border: 1px solid var(--border); font-size: 13px;
-    font-family: var(--mono); color: var(--text2); min-height: 36px;
-  }
-  .status-bar.ok  { color: var(--teal); border-color: var(--teal); background: rgba(0,200,160,0.07); }
-  .status-bar.err { color: var(--red);  border-color: var(--red);  background: rgba(224,85,85,0.07); }
-  .status-bar.run { color: var(--amber); border-color: var(--amber); }
+  /* ── Charts ── */
+  .chart-area{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .chart-row{flex:1;display:flex;min-height:0;}
+  .chart-wrap{flex:1;position:relative;padding:12px 8px 12px 8px;border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:0;min-height:0;}
+  .chart-wrap:last-child{border-right:none;}
+  .chart-title{font-size:14px;font-weight:700;color:var(--text2);text-align:center;margin-bottom:5px;letter-spacing:.04em;font-family:var(--mono);flex-shrink:0;}
+  canvas.plot{flex:1;width:100%;display:block;height:0;min-height:140px;}
+  .legend{display:flex;flex-wrap:wrap;gap:7px 14px;padding:7px 12px;border-top:1px solid var(--border);justify-content:center;flex-shrink:0;}
+  .legend-item{display:flex;align-items:center;gap:6px;}
+  .legend-line{width:26px;height:3px;border-radius:2px;}
+  .legend-text{font-size:13px;font-family:var(--mono);color:var(--text2);}
+  .summary-bar{border-top:1px solid var(--border);background:var(--panel);padding:7px 14px;overflow-x:auto;flex-shrink:0;}
+  .summary-bar::-webkit-scrollbar{height:5px;}
+  .summary-bar::-webkit-scrollbar-thumb{background:var(--border2);}
+  .summary-table{font-family:var(--mono);font-size:13px;border-collapse:collapse;white-space:nowrap;color:var(--text2);}
+  .summary-table th{color:var(--amber);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px 4px 0;font-weight:700;border-bottom:1px solid var(--border2);}
+  .summary-table td{padding:3px 11px 3px 0;border-bottom:1px solid var(--border);}
+  .summary-table td.hi{color:var(--text);}
 
-  /* ── Chart area ──────────────────────── */
-  .chart-area {
-    flex: 1; display: flex; flex-direction: column; min-width: 0;
-    /* no overflow:hidden — that was clipping the lower half of charts */
+  /* ── Mobile ── */
+  @media(max-width:768px){
+    header{padding:10px 12px;}
+    header h1{font-size:16px;}
+    header p{font-size:11px;}
+    .header-badge{font-size:11px;padding:4px 8px;}
+    .logo-mark{width:34px;height:34px;}
+    .tab-bar{display:flex;}
+    .main{flex-direction:column;height:auto;}
+    .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border);overflow-y:visible;display:none;flex-shrink:0;}
+    .sidebar.tab-active{display:flex;}
+    .chart-area{display:none;}
+    .chart-area.tab-active{display:flex;}
+    .chart-row{flex-direction:column;flex:none;height:auto;}
+    .chart-wrap{height:290px;flex:none;border-right:none;border-bottom:1px solid var(--border);}
+    canvas.plot{min-height:0;}
+    .btn-compute{font-size:18px;padding:14px;}
+    .btn-sm{font-size:15px;padding:10px;}
+    .xyz-item input,.param-item input{font-size:16px;padding:9px 8px;}
+    .xyz-item label,.param-item label{font-size:14px;}
+    .derived-label{font-size:14px;}
+    .derived-val{font-size:17px;}
+    .scale-label{font-size:15px;}
+    .scale-input{font-size:16px;width:78px;}
+    .chart-title{font-size:15px;}
+    .legend-text{font-size:14px;}
+    .section-title{font-size:14px;}
+    .status-bar{font-size:14px;}
   }
-  .chart-row { flex: 1; display: flex; min-height: 0; }
-  .chart-wrap {
-    flex: 1; position: relative; padding: 12px 8px 12px 8px;
-    border-right: 1px solid var(--border); display: flex; flex-direction: column;
-    min-width: 0; min-height: 0;
-  }
-  .chart-wrap:last-child { border-right: none; }
-  .chart-title {
-    font-size: 15px; font-weight: 700; color: var(--text2); text-align: center;
-    margin-bottom: 6px; letter-spacing: 0.04em; font-family: var(--mono); flex-shrink: 0;
-  }
-  canvas.plot {
-    flex: 1; width: 100%; display: block;
-    height: 0;        /* must be 0 so flex controls the height */
-    min-height: 150px;
-  }
-
-  .legend {
-    display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 12px;
-    border-top: 1px solid var(--border); justify-content: center; flex-shrink: 0;
-  }
-  .legend-item { display: flex; align-items: center; gap: 6px; }
-  .legend-line { width: 28px; height: 3px; border-radius: 2px; }
-  .legend-text { font-size: 13px; font-family: var(--mono); color: var(--text2); }
-
-  .summary-bar {
-    border-top: 1px solid var(--border); background: var(--panel);
-    padding: 8px 14px; overflow-x: auto; flex-shrink: 0;
-  }
-  .summary-bar::-webkit-scrollbar { height: 5px; }
-  .summary-bar::-webkit-scrollbar-thumb { background: var(--border2); }
-  .summary-table {
-    font-family: var(--mono); font-size: 13px; border-collapse: collapse;
-    white-space: nowrap; color: var(--text2);
-  }
-  .summary-table th {
-    color: var(--amber); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 4px 12px 4px 0; font-weight: 700; border-bottom: 1px solid var(--border2);
-  }
-  .summary-table td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--border); }
-  .summary-table td.hi { color: var(--text); }
-
-  /* ── Mobile Styles ───────────────────── */
-  @media (max-width: 768px) {
-    header { padding: 10px 12px; }
-    header h1 { font-size: 17px; }
-    header p  { font-size: 12px; }
-    .header-badge { font-size: 12px; padding: 4px 8px; }
-    .logo-mark { width: 34px; height: 34px; }
-    .logo-mark span { font-size: 13px; }
-
-    .tab-bar { display: flex; }
-
-    .main { flex-direction: column; height: auto; min-height: 0; }
-
-    .sidebar {
-      width: 100%; border-right: none; border-bottom: 1px solid var(--border);
-      overflow-y: visible; display: none; flex-shrink: 0;
-    }
-    .sidebar.tab-active { display: flex; }
-
-    .chart-area { display: none; }
-    .chart-area.tab-active { display: flex; }
-
-    .chart-row { flex-direction: column; flex: none; height: auto; }
-    .chart-wrap {
-      height: 310px; flex: none; border-right: none;
-      border-bottom: 1px solid var(--border);
-    }
-    canvas.plot { min-height: 0; }
-
-    .btn-compute { font-size: 18px; padding: 15px; }
-    .btn-sm { font-size: 15px; padding: 11px; }
-    input[type="number"], input[type="text"] { font-size: 16px; padding: 10px 12px; }
-    label { font-size: 14px; }
-    .derived-label { font-size: 14px; }
-    .derived-val { font-size: 17px; }
-    .ratio-label { font-size: 15px; }
-    .ratio-input { font-size: 16px; width: 75px; }
-    .chart-title { font-size: 16px; }
-    .legend-text { font-size: 14px; }
-    .summary-table { font-size: 14px; }
-    .summary-table th { font-size: 13px; }
-    .status-bar { font-size: 14px; }
-    .section-title { font-size: 14px; }
-  }
-
-  @media (max-width: 420px) {
-    header h1 { font-size: 15px; }
-    header p  { display: none; }
-    .header-badge { display: none; }
-  }
+  @media(max-width:420px){header h1{font-size:14px;}header p,.header-badge{display:none;}}
 user-select: none
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo-mark"><span>DW</span></div>
+  <div class="logo-mark"><span>MP</span></div>
   <div>
-    <h1>双横臂悬架运动学分析工具</h1>
-    <p>Double Wishbone Suspension Kinematics — 4-DOF Constraint Solver</p>
+    <h1>麦弗逊悬架运动学分析工具</h1>
+    <p>MacPherson Strut Kinematics — 4-DOF Constraint Solver &nbsp;|&nbsp; 图7-63复现</p>
   </div>
   <div class="header-badge">OFFLINE · NO DEPS</div>
 </header>
@@ -292,366 +166,437 @@ user-select: none
 
 <div class="main">
 
-  <!-- SIDEBAR -->
-  <div class="sidebar tab-active" id="panel-params">
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sidebar tab-active" id="panel-params">
 
-    <div class="section">
-      <div class="section-title">LCA — 下摆臂</div>
-      <div class="param-grid">
-        <div class="param-item">
-          <label>铰链 Y（mm）</label>
-          <input type="number" id="CL_Y" value="-115" step="1">
-        </div>
-        <div class="param-item">
-          <label>铰链 Z（mm）</label>
-          <input type="number" id="CL_Z" value="90" step="1">
-        </div>
-        <div class="param-item">
-          <label>球头 Y（mm）</label>
-          <input type="number" id="AL_Y" value="-715" step="1">
-        </div>
-        <div class="param-item">
-          <label>球头 Z（mm）</label>
-          <input type="number" id="AL_Z" value="165" step="1">
-        </div>
-      </div>
+  <!-- strut_upper -->
+  <div class="section">
+    <div class="section-title">滑柱端球铰</div>
+    <div class="point-note">strut_upper — 固定于车身</div>
+    <div class="xyz-grid">
+      <div class="xyz-item"><label>X (mm)</label><input type="number" id="su_x" value="0" step="1"></div>
+      <div class="xyz-item"><label>Y (mm)</label><input type="number" id="su_y" value="-600" step="1"></div>
+      <div class="xyz-item"><label>Z (mm)</label><input type="number" id="su_z" value="800" step="1"></div>
     </div>
-
-    <div class="section">
-      <div class="section-title">UCA / 转向节</div>
-      <div class="param-grid">
-        <div class="param-item">
-          <label>初始主销内倾角 β₀ (°)</label>
-          <input type="number" id="beta0" value="9" step="0.5" style="border-color:var(--amber);">
-        </div>
-        <div class="param-item">
-          <label>转向节高度 L_ku (mm)</label>
-          <input type="number" id="Lku" value="210" step="1">
-        </div>
-        <div class="param-item">
-          <label>UCA 铰链 Y（mm）</label>
-          <input type="number" id="CU_Y" value="" step="1" placeholder="自动">
-        </div>
-        <div class="param-item">
-          <label>UCA 铰链 Z（mm）</label>
-          <input type="number" id="CU_Z" value="" step="1" placeholder="自动">
-        </div>
-      </div>
-      <p style="font-size:13px;color:var(--text3);margin-top:8px;">
-        ※ UCA铰链留空时由平行四边形条件自动推导（l₂/l₁=1 基准）
-      </p>
-    </div>
-
-    <div class="section">
-      <div class="section-title">车轮中心偏移（相对下球头）</div>
-      <div class="param-grid">
-        <div class="param-item">
-          <label>ΔY（mm）</label>
-          <input type="number" id="WC_DY" value="-80" step="1">
-        </div>
-        <div class="param-item">
-          <label>ΔZ（mm）</label>
-          <input type="number" id="WC_DZ" value="85" step="1">
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">车轮跳动范围</div>
-      <div class="param-grid">
-        <div class="param-item">
-          <label>Z 最小值（mm）</label>
-          <input type="number" id="Z_min" value="-100" step="10">
-        </div>
-        <div class="param-item">
-          <label>Z 最大值（mm）</label>
-          <input type="number" id="Z_max" value="100" step="10">
-        </div>
-        <div class="param-item">
-          <label>计算点数</label>
-          <input type="number" id="Z_pts" value="201" min="51" max="801" step="50">
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">l₂/l₁ 曲线设置</div>
-      <div id="ratio-rows"></div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">推导量（只读）</div>
-      <div class="derived-grid">
-        <div class="derived-row"><span class="derived-label">l₁ (LCA臂长)</span><span class="derived-val" id="d_l1">—</span></div>
-        <div class="derived-row"><span class="derived-label">l₂_base</span><span class="derived-val" id="d_l2b">—</span></div>
-        <div class="derived-row"><span class="derived-label">UCA球头 Y/Z</span><span class="derived-val" id="d_AU">—</span></div>
-        <div class="derived-row"><span class="derived-label">UCA铰链 Y/Z</span><span class="derived-val" id="d_CU">—</span></div>
-        <div class="derived-row"><span class="derived-label">初始 By₀</span><span class="derived-val" id="d_By0">—</span></div>
-        <div class="derived-row"><span class="derived-label">初始 β₀</span><span class="derived-val" id="d_beta0">—</span></div>
-      </div>
-    </div>
-
-    <button class="btn-compute" id="btn-run" onclick="runSim()">▶ 开始计算</button>
-    <div class="btn-row">
-      <button class="btn-sm" onclick="resetDefaults()">↺ 恢复默认</button>
-      <button class="btn-sm" onclick="exportPNG()">↓ 导出图像</button>
-    </div>
-    <div class="status-bar" id="status">就绪。修改参数后点击"开始计算"。</div>
-
+    <div class="xyz-hint">X=纵向 &nbsp;·&nbsp; Y=横向(负=外) &nbsp;·&nbsp; Z=垂向(正=上)</div>
   </div>
 
-  <!-- CHART AREA -->
-  <div class="chart-area" id="panel-charts">
-    <div class="chart-row">
-      <div class="chart-wrap">
-        <div class="chart-title">半轮距  B<sub>y</sub> / cm</div>
-        <canvas class="plot" id="c-By"></canvas>
-      </div>
-      <div class="chart-wrap">
-        <div class="chart-title">车轮外倾角  α / °</div>
-        <canvas class="plot" id="c-alpha"></canvas>
-      </div>
-      <div class="chart-wrap">
-        <div class="chart-title">主销内倾角  β / °</div>
-        <canvas class="plot" id="c-beta"></canvas>
-      </div>
-    </div>
-
-    <div class="legend" id="legend"></div>
-
-    <div class="summary-bar">
-      <table class="summary-table" id="summary-tbl">
-        <tr><th>参数</th><th colspan="5">— 请先点击计算 —</th></tr>
-      </table>
+  <!-- strut_lower -->
+  <div class="section">
+    <div class="section-title">滑柱下端连接点</div>
+    <div class="point-note">strut_lower — 固定于转向节</div>
+    <div class="xyz-grid">
+      <div class="xyz-item"><label>X (mm)</label><input type="number" id="sl_x" value="0" step="1"></div>
+      <div class="xyz-item"><label>Y (mm)</label><input type="number" id="sl_y" value="-650" step="1"></div>
+      <div class="xyz-item"><label>Z (mm)</label><input type="number" id="sl_z" value="450" step="1"></div>
     </div>
   </div>
 
-</div>
+  <!-- arm_front -->
+  <div class="section">
+    <div class="section-title">LCA 前铰点</div>
+    <div class="point-note">arm_front — 与副车架连接</div>
+    <div class="xyz-grid">
+      <div class="xyz-item"><label>X (mm)</label><input type="number" id="af_x" value="-200" step="1"></div>
+      <div class="xyz-item"><label>Y (mm)</label><input type="number" id="af_y" value="-400" step="1"></div>
+      <div class="xyz-item"><label>Z (mm)</label><input type="number" id="af_z" value="205" step="1"></div>
+    </div>
+  </div>
+
+  <!-- arm_rear -->
+  <div class="section">
+    <div class="section-title">LCA 后铰点</div>
+    <div class="point-note">arm_rear — 与副车架连接</div>
+    <div class="xyz-grid">
+      <div class="xyz-item"><label>X (mm)</label><input type="number" id="ar_x" value="200" step="1"></div>
+      <div class="xyz-item"><label>Y (mm)</label><input type="number" id="ar_y" value="-390" step="1"></div>
+      <div class="xyz-item"><label>Z (mm)</label><input type="number" id="ar_z" value="220" step="1"></div>
+    </div>
+  </div>
+
+  <!-- arm_out -->
+  <div class="section">
+    <div class="section-title">LCA 外球头（下铰点）</div>
+    <div class="point-note">arm_out — 与转向节下端连接</div>
+    <div class="xyz-grid">
+      <div class="xyz-item"><label>X (mm)</label><input type="number" id="ao_x" value="-30" step="1"></div>
+      <div class="xyz-item"><label>Y (mm)</label><input type="number" id="ao_y" value="-700" step="1"></div>
+      <div class="xyz-item"><label>Z (mm)</label><input type="number" id="ao_z" value="180" step="1"></div>
+    </div>
+  </div>
+
+  <!-- wheel_center -->
+  <div class="section">
+    <div class="section-title">车轮中心</div>
+    <div class="point-note">wheel_center — 初始静态位置</div>
+    <div class="xyz-grid">
+      <div class="xyz-item"><label>X (mm)</label><input type="number" id="wc_x" value="0" step="1"></div>
+      <div class="xyz-item"><label>Y (mm)</label><input type="number" id="wc_y" value="-800" step="1"></div>
+      <div class="xyz-item"><label>Z (mm)</label><input type="number" id="wc_z" value="300" step="1"></div>
+    </div>
+  </div>
+
+  <!-- LCA arm length curves -->
+  <div class="section">
+    <div class="section-title">LCA 有效臂长曲线（× l₁基准）</div>
+    <div id="scale-rows"></div>
+    <div class="xyz-hint" style="text-align:left;margin-top:2px;">比例值 × l₁基准长 = 实际有效臂长</div>
+  </div>
+
+  <!-- Z range -->
+  <div class="section">
+    <div class="section-title">车轮跳动范围</div>
+    <div class="param-grid">
+      <div class="param-item"><label>Z最小值 (mm)</label><input type="number" id="z_min" value="-100" step="10"></div>
+      <div class="param-item"><label>Z最大值 (mm)</label><input type="number" id="z_max" value="100" step="10"></div>
+      <div class="param-item"><label>计算点数</label><input type="number" id="z_pts" value="201" min="51" max="601" step="50"></div>
+    </div>
+  </div>
+
+  <!-- Derived values -->
+  <div class="section">
+    <div class="section-title">推导量（只读）</div>
+    <div class="derived-grid">
+      <div class="derived-row"><span class="derived-label">l₁基准有效臂长</span><span class="derived-val" id="d_l1">—</span></div>
+      <div class="derived-row"><span class="derived-label">初始主销内倾 β₀</span><span class="derived-val" id="d_beta0">—</span></div>
+      <div class="derived-row"><span class="derived-label">初始主销后倾 γ₀</span><span class="derived-val" id="d_gamma0">—</span></div>
+      <div class="derived-row"><span class="derived-label">初始半轮距 By₀</span><span class="derived-val" id="d_by0">—</span></div>
+      <div class="derived-row"><span class="derived-label">滑柱初始长度</span><span class="derived-val" id="d_strut">—</span></div>
+      <div class="derived-row"><span class="derived-label">主销轴与垂向夹角</span><span class="derived-val" id="d_kplen">—</span></div>
+    </div>
+  </div>
+
+  <button class="btn-compute" id="btn-run" onclick="runSim()">▶ 开始计算</button>
+  <div class="btn-row">
+    <button class="btn-sm" onclick="resetDefaults()">↺ 恢复默认</button>
+    <button class="btn-sm" onclick="exportPNG()">↓ 导出图像</button>
+  </div>
+  <div class="status-bar" id="status">就绪。修改硬点后点击"开始计算"。</div>
+
+</div><!-- /sidebar -->
+
+<!-- ═══ CHART AREA ═══ -->
+<div class="chart-area" id="panel-charts">
+  <div class="chart-row">
+    <div class="chart-wrap">
+      <div class="chart-title">主销内倾角  β / °</div>
+      <canvas class="plot" id="c-beta"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">车轮外倾角  α / °</div>
+      <canvas class="plot" id="c-alpha"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">主销后倾角  γ / °</div>
+      <canvas class="plot" id="c-gamma"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">半轮距  B<sub>y</sub> / cm</div>
+      <canvas class="plot" id="c-by"></canvas>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="summary-bar">
+    <table class="summary-table" id="summary-tbl">
+      <tr><th>曲线</th><th colspan="5">— 请先点击计算 —</th></tr>
+    </table>
+  </div>
+</div><!-- /chart-area -->
+
+</div><!-- /main -->
 
 <script>
-// ════════════════════════════════════════════════════════════
-//  Mobile Tab Switching
-// ════════════════════════════════════════════════════════════
-function switchTab(tab) {
-  const params = document.getElementById('panel-params');
-  const charts = document.getElementById('panel-charts');
-  const btnP = document.getElementById('tab-params');
-  const btnC = document.getElementById('tab-charts');
-  if (tab === 'params') {
-    params.classList.add('tab-active');
-    charts.classList.remove('tab-active');
-    btnP.classList.add('active');
-    btnC.classList.remove('active');
-  } else {
-    charts.classList.add('tab-active');
-    params.classList.remove('tab-active');
-    btnC.classList.add('active');
-    btnP.classList.remove('active');
-    setTimeout(() => {
-      if (lastResult) {
-        try { drawCharts(getParams(), lastResult.Z_arr, lastResult.results); } catch(e) {}
-      }
-    }, 60);
-  }
-}
+'use strict';
 
-// ════════════════════════════════════════════════════════════
-//  配置
-// ════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+//  Configuration
+// ═══════════════════════════════════════════════
 const COLORS = ['#e05555','#f0a500','#30c080','#4499e8','#bb66dd'];
-const DEFAULT_RATIOS = [0.4, 0.6, 0.8, 1.0, 1.2];
+const DEF_SCALES = [0.76, 0.88, 1.00, 1.12, 1.24];
 
-function buildRatioRows() {
-  const cont = document.getElementById('ratio-rows');
-  cont.innerHTML = '';
-  DEFAULT_RATIOS.forEach((r, i) => {
-    const row = document.createElement('div');
-    row.className = 'ratio-row';
-    row.innerHTML = `
-      <input type="checkbox" class="ratio-cb" id="rc${i}" checked>
-      <div class="ratio-swatch" style="background:${COLORS[i]}"></div>
-      <span class="ratio-label">曲线 ${i+1}</span>
-      <input type="number" class="ratio-input" id="rv${i}" value="${r}" min="0.1" max="3.0" step="0.1">
-      <span style="font-size:13px;color:var(--text3);font-family:var(--mono);">l₂/l₁</span>
-    `;
-    cont.appendChild(row);
-  });
+// ═══════════════════════════════════════════════
+//  3-D Math Utilities
+// ═══════════════════════════════════════════════
+const dot3  = (a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const norm3 = a=>Math.sqrt(dot3(a,a));
+const add3  = (a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub3  = (a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const sc3   = (a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const norm3v = a=>{ const n=norm3(a); return n<1e-15?[0,0,0]:[a[0]/n,a[1]/n,a[2]/n]; };
+
+/** Rodrigues rotation matrix (3×3 flat row-major array) */
+function rmat3(axis, angle) {
+  const n=norm3v(axis);
+  const ax=n[0],ay=n[1],az=n[2];
+  const c=Math.cos(angle),t=1-c,s=Math.sin(angle);
+  return [t*ax*ax+c,     t*ax*ay-s*az, t*ax*az+s*ay,
+          t*ax*ay+s*az,  t*ay*ay+c,    t*ay*az-s*ax,
+          t*ax*az-s*ay,  t*ay*az+s*ax, t*az*az+c   ];
 }
-buildRatioRows();
 
-// ════════════════════════════════════════════════════════════
-//  读取参数
-// ════════════════════════════════════════════════════════════
-function getParams() {
-  const v = id => parseFloat(document.getElementById(id).value) || 0;
-  const s = id => document.getElementById(id).value;
-  const CL = [v('CL_Y')/1000, v('CL_Z')/1000];
-  const AL = [v('AL_Y')/1000, v('AL_Z')/1000];
-  const beta0_deg = v('beta0');
-  const Lku = v('Lku') / 1000;
-  const wc_off = [v('WC_DY')/1000, v('WC_DZ')/1000];
-  const Z_min = v('Z_min') / 1000;
-  const Z_max = v('Z_max') / 1000;
-  const Z_pts = Math.max(51, Math.min(801, parseInt(document.getElementById('Z_pts').value) || 201));
-  const beta0_rad = beta0_deg * Math.PI / 180;
-  const AU = [AL[0] + Math.sin(beta0_rad)*Lku, AL[1] + Math.cos(beta0_rad)*Lku];
-  const cu_y_str = s('CU_Y'), cu_z_str = s('CU_Z');
-  let CU_base;
-  if (cu_y_str !== '' && cu_z_str !== '') {
-    CU_base = [parseFloat(cu_y_str)/1000, parseFloat(cu_z_str)/1000];
-  } else {
-    CU_base = [CL[0]+(AU[0]-AL[0]), CL[1]+(AU[1]-AL[1])];
+/** 3×3 matrix × 3-vector */
+function mv3(M,v){ return [M[0]*v[0]+M[1]*v[1]+M[2]*v[2], M[3]*v[0]+M[4]*v[1]+M[5]*v[2], M[6]*v[0]+M[7]*v[1]+M[8]*v[2]]; }
+
+/** 3×3 × 3×3 */
+function mm3(A,B){
+  const R=new Array(9);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){R[i*3+j]=0;for(let k=0;k<3;k++)R[i*3+j]+=A[i*3+k]*B[k*3+j];}
+  return R;
+}
+
+/** Gaussian elimination (partial pivot) for 4×4 system A·x = b */
+function solve4(A, b) {
+  const M = A.map((row,i)=>[...row, b[i]]);
+  for(let col=0;col<4;col++){
+    let mx=Math.abs(M[col][col]),mr=col;
+    for(let r=col+1;r<4;r++) if(Math.abs(M[r][col])>mx){mx=Math.abs(M[r][col]);mr=r;}
+    [M[col],M[mr]]=[M[mr],M[col]];
+    if(Math.abs(M[col][col])<1e-15) return null;
+    for(let r=col+1;r<4;r++){const f=M[r][col]/M[col][col];for(let k=col;k<=4;k++)M[r][k]-=f*M[col][k];}
   }
-  const r_L = [AL[0]-CL[0], AL[1]-CL[1]];
-  const r_U = [AU[0]-CU_base[0], AU[1]-CU_base[1]];
-  const l1 = Math.hypot(r_L[0], r_L[1]);
-  const l2_base = Math.hypot(r_U[0], r_U[1]);
-  const uca_dir = [r_U[0]/l2_base, r_U[1]/l2_base];
-  const move_dir = [-uca_dir[0], -uca_dir[1]];
-  const WC = [AL[0]+wc_off[0], AL[1]+wc_off[1]];
-  const kp0 = [AU[0]-AL[0], AU[1]-AL[1]];
-  const ratios=[], colors=[], labels=[];
-  for (let i=0; i<5; i++) {
-    if (document.getElementById('rc'+i).checked) {
-      const rv = parseFloat(document.getElementById('rv'+i).value);
-      if (!isNaN(rv) && rv>0) { ratios.push(rv); colors.push(COLORS[i]); labels.push('l₂/l₁='+rv.toFixed(2)); }
+  const x=new Array(4);
+  for(let r=3;r>=0;r--){x[r]=M[r][4];for(let c=r+1;c<4;c++)x[r]-=M[r][c]*x[c];x[r]/=M[r][r];}
+  return x;
+}
+
+/** Newton-Raphson solver for F(x)=0, 4-D */
+function solveNR4(Ffunc, x0, maxIter=250, tol=1e-10) {
+  let x=[...x0]; const h=1e-7;
+  for(let iter=0;iter<maxIter;iter++){
+    const F=Ffunc(x);
+    if(Math.max(...F.map(Math.abs))<tol) break;
+    const J=Array.from({length:4},()=>new Array(4));
+    for(let i=0;i<4;i++){
+      const xp=[...x]; xp[i]+=h;
+      const Fp=Ffunc(xp);
+      for(let j=0;j<4;j++) J[j][i]=(Fp[j]-F[j])/h;
     }
-  }
-  return { CL, AL, AU, CU_base, r_L, r_U, l1, l2_base, uca_dir, move_dir,
-           wc_off, WC, kp0, Lku, Z_min, Z_max, Z_pts, ratios, colors, labels };
-}
-
-// ════════════════════════════════════════════════════════════
-//  推导显示
-// ════════════════════════════════════════════════════════════
-function updateDerived() {
-  try {
-    const p = getParams();
-    document.getElementById('d_l1').textContent   = (p.l1*1000).toFixed(1)+' mm';
-    document.getElementById('d_l2b').textContent  = (p.l2_base*1000).toFixed(1)+' mm';
-    document.getElementById('d_AU').textContent   = (p.AU[0]*1000).toFixed(1)+'/'+(p.AU[1]*1000).toFixed(1)+' mm';
-    document.getElementById('d_CU').textContent   = (p.CU_base[0]*1000).toFixed(1)+'/'+(p.CU_base[1]*1000).toFixed(1)+' mm';
-    document.getElementById('d_By0').textContent  = (Math.abs(p.WC[0])*100).toFixed(2)+' cm';
-    document.getElementById('d_beta0').textContent= (Math.atan2(-p.kp0[0],p.kp0[1])*180/Math.PI).toFixed(2)+'°';
-  } catch(e) {}
-}
-document.querySelectorAll('input').forEach(el => el.addEventListener('input', updateDerived));
-updateDerived();
-
-// ════════════════════════════════════════════════════════════
-//  Constraint + Solver
-// ════════════════════════════════════════════════════════════
-function constraintEqs(x, CL, r_L, CU, r_U, kp0, wc_off, WC, Lku, dZ) {
-  const tL=x[0],tU=x[1];
-  const cL=Math.cos(tL),sL=Math.sin(tL);
-  const aL=[CL[0]+r_L[0]*cL-r_L[1]*sL, CL[1]+r_L[0]*sL+r_L[1]*cL];
-  const cU=Math.cos(tU),sU=Math.sin(tU);
-  const aU=[CU[0]+r_U[0]*cU-r_U[1]*sU, CU[1]+r_U[0]*sU+r_U[1]*cU];
-  const kp=[aU[0]-aL[0],aU[1]-aL[1]];
-  const phi=Math.atan2(kp[0],kp[1])-Math.atan2(kp0[0],kp0[1]);
-  const cP=Math.cos(phi),sP=Math.sin(phi);
-  const wcr=[wc_off[0]*cP-wc_off[1]*sP, wc_off[0]*sP+wc_off[1]*cP];
-  const wcn=[aL[0]+wcr[0], aL[1]+wcr[1]];
-  return [Math.hypot(aU[0]-aL[0],aU[1]-aL[1])-Lku, wcn[1]-(WC[1]+dZ)];
-}
-
-function solve2eqs(F_func, x0, maxIter=150, tol=1e-9) {
-  let x=[x0[0],x0[1]]; const h=1e-7;
-  for (let iter=0;iter<maxIter;iter++) {
-    const F=F_func(x);
-    if (Math.max(Math.abs(F[0]),Math.abs(F[1]))<tol) break;
-    const F1=F_func([x[0]+h,x[1]]),F2=F_func([x[0],x[1]+h]);
-    const j00=(F1[0]-F[0])/h,j01=(F2[0]-F[0])/h;
-    const j10=(F1[1]-F[1])/h,j11=(F2[1]-F[1])/h;
-    const det=j00*j11-j01*j10;
-    if (Math.abs(det)<1e-15) break;
-    x[0]-=(j11*F[0]-j01*F[1])/det;
-    x[1]-=(-j10*F[0]+j00*F[1])/det;
+    const dx=solve4(J, F.map(f=>-f));
+    if(!dx) break;
+    for(let i=0;i<4;i++) x[i]+=dx[i];
   }
   return x;
 }
 
-// ════════════════════════════════════════════════════════════
-//  Main Simulation
-// ════════════════════════════════════════════════════════════
-let lastResult = null;
+// ═══════════════════════════════════════════════
+//  Constraint Equations  (MATLAB: mcpherson_constraints)
+//  State x = [rx, ry, sp, theta]
+// ═══════════════════════════════════════════════
+function constraintEqs(x, g, dZ){
+  const [rx,ry,sp,theta]=x;
+  const Rx=rmat3([1,0,0],rx);
+  const Ry=rmat3([0,1,0],ry);
+  const R =mm3(Ry,Rx);
 
-function runSim() {
+  const P_sl=add3(add3(g.P_su, mv3(R,g.s_dir0)), sc3(mv3(R,g.s_dir0u),sp));
+  const P_ao=add3(P_sl, mv3(R,g.r_ball));   // LCA ball joint (knuckle side)
+  const P_wc=add3(P_sl, mv3(R,g.r_wc));     // Wheel center
+
+  const Rl=rmat3(g.lca_ax, theta);
+  const P_bl=add3(g.af, mv3(Rl,g.r_lca));   // LCA ball joint (LCA side)
+
+  return [P_ao[0]-P_bl[0], P_ao[1]-P_bl[1], P_ao[2]-P_bl[2], P_wc[2]-(g.wc_z0+dZ)];
+}
+
+// ═══════════════════════════════════════════════
+//  Extract kinematic angles from solved state
+// ═══════════════════════════════════════════════
+function extractAngles(x, g){
+  const [rx,ry,sp]=x;
+  const R=mm3(rmat3([0,1,0],ry), rmat3([1,0,0],rx));
+
+  const P_sl=add3(add3(g.P_su, mv3(R,g.s_dir0)), sc3(mv3(R,g.s_dir0u),sp));
+  const P_ao=add3(P_sl, mv3(R,g.r_ball));
+  const P_wc=add3(P_sl, mv3(R,g.r_wc));
+
+  const kpu=norm3v(sub3(g.P_su, P_ao));           // kingpin direction (ball→upper)
+  const beta  = Math.atan2(-kpu[1], kpu[2])*180/Math.PI;  // 主销内倾角
+  const gamma = Math.atan2( kpu[0], kpu[2])*180/Math.PI;  // 主销后倾角
+
+  const y_cur = mv3(R,[0,-1,0]);                   // current wheel spin axis
+  const alpha = Math.atan2(y_cur[2],-y_cur[1])*180/Math.PI; // 外倾角
+
+  const by = Math.abs(P_wc[1])*100;               // 半轮距 cm
+
+  return { beta, gamma, alpha, by };
+}
+
+// ═══════════════════════════════════════════════
+//  Build ratio rows UI
+// ═══════════════════════════════════════════════
+function buildScaleRows(){
+  const cont=document.getElementById('scale-rows');
+  cont.innerHTML='';
+  DEF_SCALES.forEach((s,i)=>{
+    const row=document.createElement('div');
+    row.className='scale-row';
+    row.innerHTML=`
+      <input type="checkbox" class="scale-cb" id="sc${i}" checked>
+      <div class="scale-swatch" style="background:${COLORS[i]}"></div>
+      <span class="scale-label">曲线 ${i+1}</span>
+      <input type="number" class="scale-input" id="sv${i}" value="${s}" min="0.3" max="3.0" step="0.02">
+      <span class="scale-l1" id="sl1_${i}">—</span>
+    `;
+    cont.appendChild(row);
+  });
+}
+buildScaleRows();
+
+// ═══════════════════════════════════════════════
+//  Read all inputs → geometry struct
+// ═══════════════════════════════════════════════
+function getGeom(){
+  const v=id=>parseFloat(document.getElementById(id).value)||0;
+  const mm=1e-3;
+  const strut_upper =[v('su_x')*mm, v('su_y')*mm, v('su_z')*mm];
+  const strut_lower =[v('sl_x')*mm, v('sl_y')*mm, v('sl_z')*mm];
+  const arm_front   =[v('af_x')*mm, v('af_y')*mm, v('af_z')*mm];
+  const arm_rear    =[v('ar_x')*mm, v('ar_y')*mm, v('ar_z')*mm];
+  const arm_out     =[v('ao_x')*mm, v('ao_y')*mm, v('ao_z')*mm];
+  const wheel_center=[v('wc_x')*mm, v('wc_y')*mm, v('wc_z')*mm];
+
+  const P_su=strut_upper;
+  const s_dir0 =sub3(strut_lower, P_su);
+  const s_dir0u=norm3v(s_dir0);
+  const r_ball =sub3(arm_out,      strut_lower);
+  const r_wc   =sub3(wheel_center, strut_lower);
+  const lca_ax =norm3v(sub3(arm_rear, arm_front));
+  const wc_z0  =wheel_center[2];
+
+  // LCA effective arm length base
+  const arm_mid=sc3(add3(arm_front,arm_rear), 0.5);
+  let r_perp=sub3(arm_out, arm_mid);
+  r_perp=sub3(r_perp, sc3(lca_ax, dot3(r_perp,lca_ax)));
+  const l1_base=norm3(r_perp);
+  const mv_dir =sc3(r_perp, -1/l1_base);
+
+  // Initial kingpin
+  const kp0u=norm3v(sub3(P_su, arm_out));
+  const beta0 =Math.atan2(-kp0u[1], kp0u[2])*180/Math.PI;
+  const gamma0=Math.atan2( kp0u[0], kp0u[2])*180/Math.PI;
+
+  return {P_su,s_dir0,s_dir0u,r_ball,r_wc,lca_ax,wc_z0,arm_front,arm_out,l1_base,mv_dir,
+          by0:Math.abs(wheel_center[1])*100, beta0, gamma0,
+          strut_len:norm3(s_dir0)*1000};
+}
+
+// ═══════════════════════════════════════════════
+//  Update derived display
+// ═══════════════════════════════════════════════
+function updateDerived(){
+  try{
+    const g=getGeom();
+    document.getElementById('d_l1').textContent    = (g.l1_base*1000).toFixed(1)+' mm';
+    document.getElementById('d_beta0').textContent = g.beta0.toFixed(2)+'°';
+    document.getElementById('d_gamma0').textContent= g.gamma0.toFixed(2)+'°';
+    document.getElementById('d_by0').textContent   = g.by0.toFixed(2)+' cm';
+    document.getElementById('d_strut').textContent = g.strut_len.toFixed(1)+' mm';
+    // kingpin tilt from vertical in front view
+    const kp0u=norm3v(sub3(g.P_su,g.arm_out));
+    const tilt=Math.acos(Math.max(-1,Math.min(1,kp0u[2])))*180/Math.PI;
+    document.getElementById('d_kplen').textContent = tilt.toFixed(2)+'°';
+    // Update scale l1 labels
+    for(let i=0;i<5;i++){
+      const sc=parseFloat(document.getElementById('sv'+i).value)||1;
+      document.getElementById('sl1_'+i).textContent=(g.l1_base*sc*1000).toFixed(0)+' mm';
+    }
+  }catch(e){}
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',updateDerived));
+updateDerived();
+
+// ═══════════════════════════════════════════════
+//  Main Simulation
+// ═══════════════════════════════════════════════
+let lastResult=null;
+
+function runSim(){
   const btn=document.getElementById('btn-run');
   const statusEl=document.getElementById('status');
   btn.disabled=true;
   statusEl.className='status-bar run';
-  statusEl.textContent='计算中...';
+  statusEl.textContent='计算中... 请稍候';
   const isMobile=window.innerWidth<=768;
 
-  setTimeout(() => {
-    try {
-      const p=getParams();
-      if (p.ratios.length===0) throw new Error('请至少选择一条曲线');
-      const Z_arr=[];
-      for (let i=0;i<p.Z_pts;i++) Z_arr.push(p.Z_min+i*(p.Z_max-p.Z_min)/(p.Z_pts-1));
+  setTimeout(()=>{
+    try{
+      const g=getGeom();
+      const zMin=parseFloat(document.getElementById('z_min').value)/1000||-.1;
+      const zMax=parseFloat(document.getElementById('z_max').value)/1000||.1;
+      const zPts=Math.max(51,Math.min(601,parseInt(document.getElementById('z_pts').value)||201));
 
-      const results=p.ratios.map((ratio,ci)=>{
-        const l2n=ratio*p.l1, scale=l2n-p.l2_base;
-        const CU=[p.CU_base[0]+scale*p.move_dir[0], p.CU_base[1]+scale*p.move_dir[1]];
-        const r_U_cur=[p.AU[0]-CU[0], p.AU[1]-CU[1]];
-        const AM=[],BM=[],BYM=[]; let xp=[0,0];
-        Z_arr.forEach((dZ)=>{
-          const F=(x)=>constraintEqs(x,p.CL,p.r_L,CU,r_U_cur,p.kp0,p.wc_off,p.WC,p.Lku,dZ);
-          const r_eff=Math.abs(p.r_L[0]);
-          const tL_g=-dZ/Math.max(r_eff,0.01);
-          let xs=solve2eqs(F,xp);
-          const res0=Math.max(...F(xs).map(Math.abs));
-          if (res0>1e-6) { const xs2=solve2eqs(F,[tL_g,tL_g]); if(Math.max(...F(xs2).map(Math.abs))<res0) xs=xs2; }
-          const tL=xs[0],tU=xs[1];
-          const cL=Math.cos(tL),sL=Math.sin(tL);
-          const aL=[p.CL[0]+p.r_L[0]*cL-p.r_L[1]*sL, p.CL[1]+p.r_L[0]*sL+p.r_L[1]*cL];
-          const cU=Math.cos(tU),sU=Math.sin(tU);
-          const aU=[CU[0]+r_U_cur[0]*cU-r_U_cur[1]*sU, CU[1]+r_U_cur[0]*sU+r_U_cur[1]*cU];
-          const kp=[aU[0]-aL[0],aU[1]-aL[1]];
-          const kpu_n=Math.hypot(kp[0],kp[1]);
-          const phi=Math.atan2(kp[0],kp[1])-Math.atan2(p.kp0[0],p.kp0[1]);
-          const cP=Math.cos(phi),sP=Math.sin(phi);
-          const wcr=[p.wc_off[0]*cP-p.wc_off[1]*sP, p.wc_off[0]*sP+p.wc_off[1]*cP];
-          const wcn=[aL[0]+wcr[0],aL[1]+wcr[1]];
-          BM.push(Math.atan2(-kp[0]/kpu_n,kp[1]/kpu_n)*180/Math.PI);
-          AM.push(phi*180/Math.PI);
-          BYM.push(Math.abs(wcn[0])*100);
+      // Active curves
+      const curves=[];
+      for(let i=0;i<5;i++){
+        if(document.getElementById('sc'+i).checked){
+          const sc=parseFloat(document.getElementById('sv'+i).value);
+          if(!isNaN(sc)&&sc>0) curves.push({scale:sc, color:COLORS[i], idx:i});
+        }
+      }
+      if(curves.length===0) throw new Error('请至少选择一条曲线');
+
+      const Z_arr=[];
+      for(let i=0;i<zPts;i++) Z_arr.push(zMin+i*(zMax-zMin)/(zPts-1));
+
+      const results=curves.map(curve=>{
+        const {scale,color,idx}=curve;
+        const l2n=scale*g.l1_base;
+        const move=sc3(g.mv_dir, (scale-1)*g.l1_base);
+        const af=add3(g.arm_front, move);
+        const r_lca=sub3(g.arm_out, af);
+        const cg={...g, af, r_lca};
+
+        const betaM=[], alphaM=[], gammaM=[], byM=[];
+        let xp=[0,0,0,0];   // continuation
+
+        Z_arr.forEach((dZ,zi)=>{
+          const F=x=>constraintEqs(x, cg, dZ);
+          let xs=solveNR4(F, xp);
+          // Check residual; retry with fresh guess if bad
+          if(Math.max(...F(xs).map(Math.abs))>1e-6){
+            const sp0=-dZ/Math.max(norm3(g.s_dir0u),0.01);
+            const th0=dZ/Math.max(g.l1_base,0.01);
+            const xs2=solveNR4(F,[0,0,sp0,th0]);
+            if(Math.max(...F(xs2).map(Math.abs))<Math.max(...F(xs).map(Math.abs))) xs=xs2;
+          }
+          const ang=extractAngles(xs, cg);
+          betaM.push(ang.beta); alphaM.push(ang.alpha); gammaM.push(ang.gamma); byM.push(ang.by);
           xp=xs;
         });
-        return { ratio, AM, BM, BYM, color:p.colors[ci], label:p.labels[ci] };
+
+        return {scale, color, idx, betaM, alphaM, gammaM, byM,
+                label:`曲线${idx+1} (×${scale.toFixed(2)})`};
       });
 
-      lastResult={Z_arr,results};
-
-      if (isMobile) {
+      lastResult={Z_arr, results, g};
+      if(isMobile){
         switchTab('charts');
-        setTimeout(()=>{ drawCharts(p,Z_arr,results); updateSummary(Z_arr,results); },80);
-      } else {
-        drawCharts(p,Z_arr,results);
+        setTimeout(()=>{drawCharts(Z_arr,results);updateSummary(Z_arr,results);},80);
+      }else{
+        drawCharts(Z_arr,results);
         updateSummary(Z_arr,results);
       }
-
       statusEl.className='status-bar ok';
-      statusEl.textContent=`✓ 计算完成 | ${p.ratios.length} 条曲线 | ${p.Z_pts} 个计算点`;
-    } catch(e) {
-      document.getElementById('status').className='status-bar err';
-      document.getElementById('status').textContent='✗ 错误: '+e.message;
+      statusEl.textContent=`✓ 计算完成 | ${curves.length} 条曲线 | ${zPts} 个计算点`;
+    }catch(e){
+      statusEl.className='status-bar err';
+      statusEl.textContent='✗ 错误: '+e.message;
     }
     btn.disabled=false;
   },20);
 }
 
-// ════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════
 //  Chart Renderer
-// ════════════════════════════════════════════════════════════
-function drawCharts(p, Z_arr, results) {
+// ═══════════════════════════════════════════════
+function drawCharts(Z_arr, results){
   const Z_mm=Z_arr.map(z=>z*1000);
   [
-    { id:'c-By',    data:results.map(r=>r.BYM), xlabel:'Bₓ / cm' },
-    { id:'c-alpha', data:results.map(r=>r.AM),  xlabel:'α / °'   },
-    { id:'c-beta',  data:results.map(r=>r.BM),  xlabel:'β / °'   },
-  ].forEach(s=>drawOneChart(s.id,s.data,Z_mm,results.map(r=>r.color),s.xlabel));
+    {id:'c-beta',  data:results.map(r=>r.betaM),  xlabel:'β / °'},
+    {id:'c-alpha', data:results.map(r=>r.alphaM), xlabel:'α / °'},
+    {id:'c-gamma', data:results.map(r=>r.gammaM), xlabel:'γ / °'},
+    {id:'c-by',    data:results.map(r=>r.byM),    xlabel:'Bₓ / cm'},
+  ].forEach(s=>drawOneChart(s.id, s.data, Z_mm, results.map(r=>r.color), s.xlabel));
 
   document.getElementById('legend').innerHTML=results.map(r=>`
     <div class="legend-item">
@@ -660,143 +605,131 @@ function drawCharts(p, Z_arr, results) {
     </div>`).join('');
 }
 
-function drawOneChart(canvasId, dataseries, Z_mm, colors, xlabel) {
+function drawOneChart(canvasId, dataseries, Z_mm, colors, xlabel){
   const canvas=document.getElementById(canvasId);
-  if (!canvas) return;
+  if(!canvas) return;
   const rect=canvas.getBoundingClientRect();
-  const cssW=rect.width||canvas.offsetWidth||canvas.clientWidth;
-  const cssH=rect.height||canvas.offsetHeight||canvas.clientHeight;
-  if (cssW<20||cssH<20) return;
-
+  const cssW=rect.width||canvas.offsetWidth; const cssH=rect.height||canvas.offsetHeight;
+  if(cssW<20||cssH<20) return;
   const dpr=window.devicePixelRatio||1;
-  canvas.width=Math.round(cssW*dpr);
-  canvas.height=Math.round(cssH*dpr);
-  const ctx=canvas.getContext('2d');
-  ctx.scale(dpr,dpr);
+  canvas.width=Math.round(cssW*dpr); canvas.height=Math.round(cssH*dpr);
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
   const W=cssW,H=cssH;
   const mob=window.innerWidth<=768;
+  const PAD={top:18,right:30,bottom:mob?50:46,left:mob?60:56};
+  const plotW=W-PAD.left-PAD.right, plotH=H-PAD.top-PAD.bottom;
+  if(plotW<10||plotH<10) return;
 
-  const PAD={top:18,right:32,bottom:mob?50:46,left:mob?60:56};
-  const plotW=W-PAD.left-PAD.right;
-  const plotH=H-PAD.top-PAD.bottom;
-  if (plotW<10||plotH<10) return;
-
-  // background
   ctx.fillStyle='#070b10'; ctx.fillRect(0,0,W,H);
 
-  // data range X
   let xmin=Infinity,xmax=-Infinity;
   dataseries.forEach(ds=>ds.forEach(v=>{xmin=Math.min(xmin,v);xmax=Math.max(xmax,v);}));
-  // Y = full Z range
   const ymin=Math.min(...Z_mm), ymax=Math.max(...Z_mm);
-  const mg=Math.max((xmax-xmin)*0.18,0.15);
-  xmin-=mg; xmax+=mg;
+  const mg=Math.max((xmax-xmin)*.18,.15); xmin-=mg; xmax+=mg;
 
   const tx=v=>PAD.left+(v-xmin)/(xmax-xmin)*plotW;
   const ty=v=>PAD.top+(ymax-v)/(ymax-ymin)*plotH;
 
-  // grid
+  // Grid
   ctx.strokeStyle='#1e2d3d'; ctx.lineWidth=1;
   const xstep=niceStep((xmax-xmin)/5);
   const xs0=Math.ceil(xmin/xstep)*xstep;
-  for (let x=xs0;x<=xmax+1e-9;x+=xstep) {
-    ctx.beginPath();ctx.moveTo(tx(x),PAD.top);ctx.lineTo(tx(x),PAD.top+plotH);ctx.stroke();
-  }
+  for(let x=xs0;x<=xmax+1e-9;x+=xstep){ctx.beginPath();ctx.moveTo(tx(x),PAD.top);ctx.lineTo(tx(x),PAD.top+plotH);ctx.stroke();}
   const yRange=ymax-ymin;
   const yStep=yRange<=60?10:20;
   const yG0=Math.ceil(ymin/yStep)*yStep;
-  for (let y=yG0;y<=ymax+1e-9;y+=yStep) {
-    if (y<ymin-1e-6||y>ymax+1e-6) continue;
+  for(let y=yG0;y<=ymax+1e-9;y+=yStep){
+    if(y<ymin-1e-6||y>ymax+1e-6) continue;
     ctx.beginPath();ctx.moveTo(PAD.left,ty(y));ctx.lineTo(PAD.left+plotW,ty(y));ctx.stroke();
   }
 
-  // zero lines dashed
+  // Zero lines
   ctx.strokeStyle='#2a4060'; ctx.lineWidth=1; ctx.setLineDash([5,5]);
-  if (0>=xmin&&0<=xmax){ctx.beginPath();ctx.moveTo(tx(0),PAD.top);ctx.lineTo(tx(0),PAD.top+plotH);ctx.stroke();}
-  if (0>=ymin&&0<=ymax){ctx.beginPath();ctx.moveTo(PAD.left,ty(0));ctx.lineTo(PAD.left+plotW,ty(0));ctx.stroke();}
+  if(0>=xmin&&0<=xmax){ctx.beginPath();ctx.moveTo(tx(0),PAD.top);ctx.lineTo(tx(0),PAD.top+plotH);ctx.stroke();}
+  if(0>=ymin&&0<=ymax){ctx.beginPath();ctx.moveTo(PAD.left,ty(0));ctx.lineTo(PAD.left+plotW,ty(0));ctx.stroke();}
   ctx.setLineDash([]);
 
-  // border
   ctx.strokeStyle='#253345'; ctx.lineWidth=1;
   ctx.strokeRect(PAD.left,PAD.top,plotW,plotH);
 
-  // curves
+  // Curves
   dataseries.forEach((ds,ci)=>{
     ctx.beginPath(); ctx.strokeStyle=colors[ci]; ctx.lineWidth=2.5;
-    ds.forEach((v,i)=>{ const px=tx(v),py=ty(Z_mm[i]); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py); });
+    ds.forEach((v,i)=>{const px=tx(v),py=ty(Z_mm[i]); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
     ctx.stroke();
     ctx.fillStyle=colors[ci]; ctx.font='bold 12px Courier New'; ctx.textAlign='center';
     ctx.fillText(String(ci+1),tx(ds[ds.length-1]),PAD.top-4);
     ctx.fillText(String(ci+1),tx(ds[0]),PAD.top+plotH+14);
   });
 
-  // X ticks + label
-  const fsM=mob?13:12;
-  ctx.fillStyle='#8ab0cc'; ctx.font=`${fsM}px Courier New`; ctx.textAlign='center';
-  for (let x=xs0;x<=xmax+1e-9;x+=xstep) {
+  // X axis
+  const fs=mob?13:12;
+  ctx.fillStyle='#8ab0cc'; ctx.font=`${fs}px Courier New`; ctx.textAlign='center';
+  for(let x=xs0;x<=xmax+1e-9;x+=xstep){
     const px=tx(x);
     ctx.beginPath();ctx.moveTo(px,PAD.top+plotH);ctx.lineTo(px,PAD.top+plotH+5);
     ctx.strokeStyle='#3d5570';ctx.lineWidth=1;ctx.stroke();
-    ctx.fillText(x.toFixed(decimalPlaces(xstep)),px,PAD.top+plotH+(mob?19:17));
+    ctx.fillText(x.toFixed(decPl(xstep)),px,PAD.top+plotH+(mob?19:17));
   }
-  ctx.font=`${mob?15:13}px Courier New`; ctx.fillStyle='#d8eaf8';
+  ctx.font=`${mob?14:13}px Courier New`; ctx.fillStyle='#d8eaf8';
   ctx.fillText(xlabel,PAD.left+plotW/2,H-(mob?5:4));
 
-  // Y ticks + label
-  ctx.textAlign='right'; ctx.fillStyle='#8ab0cc'; ctx.font=`${fsM}px Courier New`;
-  for (let y=yG0;y<=ymax+1e-9;y+=yStep) {
-    if (y<ymin-1e-6||y>ymax+1e-6) continue;
+  // Y axis
+  ctx.textAlign='right'; ctx.fillStyle='#8ab0cc'; ctx.font=`${fs}px Courier New`;
+  for(let y=yG0;y<=ymax+1e-9;y+=yStep){
+    if(y<ymin-1e-6||y>ymax+1e-6) continue;
     const py=ty(y);
     ctx.beginPath();ctx.moveTo(PAD.left,py);ctx.lineTo(PAD.left-5,py);
     ctx.strokeStyle='#3d5570';ctx.lineWidth=1;ctx.stroke();
     ctx.fillText(String(Math.round(y)),PAD.left-7,py+4);
   }
-  ctx.save();
-  ctx.translate(12,PAD.top+plotH/2);
-  ctx.rotate(-Math.PI/2); ctx.textAlign='center';
-  ctx.fillStyle='#8ab0cc'; ctx.font=`${mob?14:13}px Courier New`;
-  ctx.fillText('Z / mm',0,0);
-  ctx.restore();
+  ctx.save(); ctx.translate(12,PAD.top+plotH/2); ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center'; ctx.fillStyle='#8ab0cc'; ctx.font=`${mob?14:13}px Courier New`;
+  ctx.fillText('Z / mm',0,0); ctx.restore();
 }
 
-function niceStep(approx) {
-  const e=Math.pow(10,Math.floor(Math.log10(approx)));
-  const f=approx/e;
-  return (f<1.5?1:f<3?2:f<7?5:10)*e;
-}
-function decimalPlaces(step) {
-  const s=step.toString(),d=s.indexOf('.');
-  return d<0?0:s.length-d-1;
-}
+function niceStep(a){const e=Math.pow(10,Math.floor(Math.log10(a)));const f=a/e;return(f<1.5?1:f<3?2:f<7?5:10)*e;}
+function decPl(step){const s=step.toString(),d=s.indexOf('.');return d<0?0:s.length-d-1;}
 
-// ════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════
 //  Summary Table
-// ════════════════════════════════════════════════════════════
-function updateSummary(Z_arr, results) {
+// ═══════════════════════════════════════════════
+function updateSummary(Z_arr, results){
   const Z_mm=Z_arr.map(z=>z*1000);
-  const checkPoints=[-100,-50,0,50,100];
-  const idxs=checkPoints.map(zc=>{
-    let best=0,bd=Infinity;
-    Z_mm.forEach((z,i)=>{const d=Math.abs(z-zc);if(d<bd){bd=d;best=i;}});
-    return best;
-  });
+  const checkPts=[-100,-50,0,50,100];
+  const idxs=checkPts.map(zc=>{let b=0,bd=Infinity;Z_mm.forEach((z,i)=>{const d=Math.abs(z-zc);if(d<bd){bd=d;b=i;}});return b;});
   const tbl=document.getElementById('summary-tbl');
-  let html=`<tr><th>l₂/l₁</th>${checkPoints.map(z=>`<th>Z=${z>0?'+':''}${z}mm</th>`).join('')}</tr>`;
-  ['β (主销内倾, °)','α (外倾角, °)','Bᵧ (半轮距, cm)'].forEach((name,di)=>{
-    html+=`<tr><td colspan="${checkPoints.length+1}" style="color:var(--amber);padding-top:6px;font-size:12px;">— ${name} —</td></tr>`;
+  let html=`<tr><th>曲线</th>${checkPts.map(z=>`<th>Z=${z>0?'+':''}${z}mm</th>`).join('')}</tr>`;
+  [{key:'betaM',name:'β主销内倾(°)'},{key:'alphaM',name:'α外倾(°)'},{key:'gammaM',name:'γ后倾(°)'},{key:'byM',name:'Bᵧ半轮距(cm)'}].forEach(({key,name})=>{
+    html+=`<tr><td colspan="${checkPts.length+1}" style="color:var(--amber);padding-top:6px;font-size:12px;">— ${name} —</td></tr>`;
     results.forEach(r=>{
-      const ds=[r.BM,r.AM,r.BYM][di];
+      const ds=r[key];
       html+=`<tr><td class="hi" style="color:${r.color}">${r.label}</td>${idxs.map(i=>`<td>${ds[i].toFixed(2)}</td>`).join('')}</tr>`;
     });
   });
   tbl.innerHTML=html;
 }
 
-// ════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+//  Tab Switching
+// ═══════════════════════════════════════════════
+function switchTab(tab){
+  const p=document.getElementById('panel-params');
+  const c=document.getElementById('panel-charts');
+  const bp=document.getElementById('tab-params');
+  const bc=document.getElementById('tab-charts');
+  if(tab==='params'){p.classList.add('tab-active');c.classList.remove('tab-active');bp.classList.add('active');bc.classList.remove('active');}
+  else{c.classList.add('tab-active');p.classList.remove('tab-active');bc.classList.add('active');bp.classList.remove('active');
+    setTimeout(()=>{if(lastResult)try{drawCharts(lastResult.Z_arr,lastResult.results);}catch(e){}},60);
+  }
+}
+
+// ═══════════════════════════════════════════════
 //  Export PNG
-// ════════════════════════════════════════════════════════════
-function exportPNG() {
-  const canvases=['c-By','c-alpha','c-beta'].map(id=>document.getElementById(id));
+// ═══════════════════════════════════════════════
+function exportPNG(){
+  const ids=['c-beta','c-alpha','c-gamma','c-by'];
+  const canvases=ids.map(id=>document.getElementById(id));
   const totalW=canvases.reduce((s,c)=>s+c.width,0);
   const maxH=Math.max(...canvases.map(c=>c.height));
   const merged=document.createElement('canvas');
@@ -806,40 +739,38 @@ function exportPNG() {
   let x=0; canvases.forEach(c=>{ctx.drawImage(c,x,0);x+=c.width;});
   const a=document.createElement('a');
   a.href=merged.toDataURL('image/png');
-  a.download='DW_Suspension_Kinematics.png'; a.click();
+  a.download='MacPherson_Kinematics.png'; a.click();
 }
 
-// ════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════
 //  Reset Defaults
-// ════════════════════════════════════════════════════════════
-function resetDefaults() {
-  const defaults={CL_Y:'-115',CL_Z:'90',AL_Y:'-715',AL_Z:'165',
-    beta0:'9',Lku:'210',CU_Y:'',CU_Z:'',WC_DY:'-80',WC_DZ:'85',Z_min:'-100',Z_max:'100',Z_pts:'201'};
-  Object.entries(defaults).forEach(([id,val])=>{document.getElementById(id).value=val;});
-  DEFAULT_RATIOS.forEach((r,i)=>{document.getElementById('rc'+i).checked=true;document.getElementById('rv'+i).value=r;});
+// ═══════════════════════════════════════════════
+function resetDefaults(){
+  const def={su_x:0,su_y:-600,su_z:800,sl_x:0,sl_y:-650,sl_z:450,
+    af_x:-200,af_y:-400,af_z:205,ar_x:200,ar_y:-390,ar_z:220,
+    ao_x:-30,ao_y:-700,ao_z:180,wc_x:0,wc_y:-800,wc_z:300,
+    z_min:-100,z_max:100,z_pts:201};
+  Object.entries(def).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val;});
+  DEF_SCALES.forEach((s,i)=>{document.getElementById('sc'+i).checked=true;document.getElementById('sv'+i).value=s;});
   updateDerived();
   document.getElementById('status').className='status-bar';
-  document.getElementById('status').textContent='已恢复默认参数。';
+  document.getElementById('status').textContent='已恢复默认参数（图7-63硬点）。';
 }
 
-// ════════════════════════════════════════════════════════════
-//  Resize + ResizeObserver
-// ════════════════════════════════════════════════════════════
-let resizeTimer=null;
-function onResize() {
-  clearTimeout(resizeTimer);
-  resizeTimer=setTimeout(()=>{
-    if (lastResult) { try{ drawCharts(getParams(),lastResult.Z_arr,lastResult.results); }catch(e){} }
+// ═══════════════════════════════════════════════
+//  Resize Handler
+// ═══════════════════════════════════════════════
+let resizeT=null;
+function onResize(){
+  clearTimeout(resizeT);
+  resizeT=setTimeout(()=>{
+    if(lastResult)try{drawCharts(lastResult.Z_arr,lastResult.results);}catch(e){}
   },120);
 }
 window.addEventListener('resize',onResize);
-
-if (typeof ResizeObserver!=='undefined') {
+if(typeof ResizeObserver!=='undefined'){
   const ro=new ResizeObserver(()=>onResize());
-  ['c-By','c-alpha','c-beta'].forEach(id=>{
-    const el=document.getElementById(id);
-    if (el&&el.parentElement) ro.observe(el.parentElement);
-  });
+  ['c-beta','c-alpha','c-gamma','c-by'].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement)ro.observe(el.parentElement);});
 }
 
 updateDerived();
